@@ -93,23 +93,7 @@ private final UserServiceInterface userService ;
             netMap.merge(entry.getTo(), entry.getAmount(), Double::sum);
         }
 
-//        Map<String, UserBalance> result = new HashMap<>();
 
-//        for (Map.Entry<String, Double> entry : netMap.entrySet()) {
-//
-//            double net = entry.getValue();
-//
-//            if (net > 0) {
-//                result.put(entry.getKey(),
-//                        new UserBalance(entry.getKey(), 0, net));
-//            } else if (net < 0) {
-//                result.put(entry.getKey(),
-//                        new UserBalance(entry.getKey(), -net, 0));
-//            } else {
-//                result.put(entry.getKey(),
-//                        new UserBalance(entry.getKey(), 0, 0));
-//            }
-//        }
 
         return netMap;
     }
