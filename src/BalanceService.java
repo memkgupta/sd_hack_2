@@ -14,26 +14,21 @@ private final UserServiceInterface userService ;
     public List<BalanceEntry> getBalance()
     {
        return finalSummary(
-               getFinalUserBalance(
-                       betweenUsers()
-               )
+
        );
     }
-    private List<BalanceEntry> finalSummary(HashMap<String,UserBalance> balances)
-    {
+    private List<BalanceEntry> finalSummary()
+    {   HashMap<String,UserBalance> balances = getFinalUserBalance();
         List<BalanceEntry> finalEntries = new ArrayList<>();
-        PriorityQueue<UserBalance> maxCreditor = new PriorityQueue<>(
-                (a,b)->{
+        PriorityQueue<UserBalance> maxCreditor =
+                new PriorityQueue<>(
+                        (a, b) -> Double.compare(b.getGets(), a.getGets())
+                );
 
-                    return (int) (b.getGets() - a.getGets());
-                }
-        );
-        PriorityQueue<UserBalance> maxDebitor = new PriorityQueue<>(
-                (a,b)->{
-
-                    return (int) (b.getOwes() - a.getOwes());
-                }
-        );
+        PriorityQueue<UserBalance> maxDebitor =
+                new PriorityQueue<>(
+                        (a, b) -> Double.compare(b.getOwes(), a.getOwes())
+                );
 
         for(UserBalance balance : balances.values())
         {
@@ -79,24 +74,32 @@ private final UserServiceInterface userService ;
         }
         return finalEntries;
     }
-    private HashMap<String,UserBalance> getFinalUserBalance(List<BalanceEntry> balanceEntries)
+    private HashMap<String,UserBalance> getFinalUserBalance()
     {
         HashMap<String,UserBalance> finalUserBalance = new HashMap<>();
-        for(BalanceEntry balanceEntry : balanceEntries)
+        List<User> allUsers = userService.getAllUsers();
+        for(User user : allUsers)
         {
-            String from = balanceEntry.getFrom();
-            String to = balanceEntry.getTo();
-            double amount = balanceEntry.getAmount();
-            finalUserBalance.putIfAbsent(from,
-                    new UserBalance(from,0.0,0.0));
-            finalUserBalance.putIfAbsent(
-                    to ,
-                    new UserBalance(to,0.0,0.0)
-            );
-
-            finalUserBalance.get(from).setOwes(finalUserBalance.get(from).getOwes() + amount);
-            finalUserBalance.get(to).setGets(finalUserBalance.get(from).getGets() + amount);
+            finalUserBalance.put(user.getId() , new UserBalance(
+                    user.getId(),0.0  ,0.0
+            ));
         }
+        for(User user : allUsers)
+        {
+            String from = user.getId();
+
+            List<BalanceEntry> entries = expenseService.getEntries(from);
+            for(BalanceEntry balanceEntry : entries)
+            {
+
+                String to = balanceEntry.getTo();
+                double amount = balanceEntry.getAmount();
+                finalUserBalance.get(from).setOwes(finalUserBalance.get(from).getOwes() + amount);
+                finalUserBalance.get(to)
+                        .setGets(finalUserBalance.get(to).getGets() + amount);
+            }
+        }
+
         for(UserBalance userBalance : finalUserBalance.values())
         {
             double owe =  userBalance.getOwes();
@@ -115,41 +118,5 @@ private final UserServiceInterface userService ;
         }
         return finalUserBalance;
     }
-    private List<BalanceEntry> betweenUsers()
-    {
-        List<User> allUsers = userService.getAllUsers();
-        List<BalanceEntry> balanceEntries = new ArrayList<>();
-        for(int i = 0;i<allUsers.size();i++)
-        {
-            User user = allUsers.get(i);
-            for(int j = i+1;j<allUsers.size();j++)
-            {
-                User u2 =  allUsers.get(j);
 
-                double u1Amount = expenseService.getEntries(user.getId()).stream()
-                        .filter(e->e.getTo().equals(u2.getId()))
-                        .mapToDouble(BalanceEntry::getAmount)
-                        .reduce(0, Double::sum);
-                double u2Amount = expenseService.getEntries(u2.getId()).stream()
-                        .filter(e->e.getTo().equals(u2.getId()))
-                        .mapToDouble(BalanceEntry::getAmount)
-                        .reduce(0, Double::sum);
-
-                BalanceEntry entry = new BalanceEntry();
-                if(u1Amount > u2Amount)
-                {
-                    entry.setFrom(user.getId());
-                    entry.setTo(u2.getId());
-                }
-                else {
-                    entry.setFrom(u2.getId());
-                    entry.setTo(user.getId());
-                }
-                entry.setAmount(Math.abs(u1Amount-u2Amount));
-                balanceEntries.add(entry);
-
-            }
-        }
-        return balanceEntries;
-    }
 }
