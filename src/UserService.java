@@ -1,7 +1,8 @@
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-public class UserService {
+public class UserService implements UserServiceInterface {
     private Map<String, User> users = new HashMap<>();
 
     public void createUser(String id, String name) {
@@ -35,5 +36,10 @@ public class UserService {
         for (User u : users.values()) {
             System.out.println(u.getId() + " " + u.getName());
         }
+    }
+
+    @Override
+    public List<User> getAllUsers() {
+        return users.values().stream().toList();
     }
 }

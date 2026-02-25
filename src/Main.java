@@ -8,7 +8,7 @@ public class Main {
                 expenseService , userService
         );
         MainMenu menu = new MainMenu(
-                userService , expenseService
+                userService , expenseService , balanceService
         );
         menu.start();
     }

@@ -39,4 +39,13 @@ public class BalanceEntry {
         this.to = entry.getTo();
         this.amount = entry.getAmount();
     }
+
+    @Override
+    public String toString() {
+        return "BalanceEntry{" +
+                "from='" + from + '\'' +
+                ", to='" + to + '\'' +
+                ", amount=" + amount +
+                '}';
+    }
 }

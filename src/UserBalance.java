@@ -30,4 +30,13 @@ public class UserBalance {
     public void setGets(double gets) {
         this.gets = gets;
     }
+
+    @Override
+    public String toString() {
+        return "UserBalance{" +
+                "userId='" + userId + '\'' +
+                ", owes=" + owes +
+                ", gets=" + gets +
+                '}';
+    }
 }

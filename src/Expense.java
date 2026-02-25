@@ -9,6 +9,17 @@ public class Expense {
     private List<String> participants;
     private Timestamp createdAt;
 
+    @Override
+    public String toString() {
+        return "Expense{" +
+                "id=" + id +
+                ", userId='" + userId + '\'' +
+                ", amount=" + amount +
+                ", description='" + description + '\'' +
+                ", participants=" + participants +
+                ", createdAt=" + createdAt +
+                '}';
+    }
 
     public int getId() {
         return id;
