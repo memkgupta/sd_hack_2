@@ -49,7 +49,7 @@ public class ExpenseService {
             allEntries.addAll(entries);
         }
 
-        System.out.println(allEntries);
+
 
         return allEntries;
     }
