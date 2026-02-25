@@ -1,5 +1,6 @@
 
-public class User {
+
+class User {
     private String id;
     private String name;
 
